@@ -3,6 +3,8 @@ app.py
 ======
 Frontend interactivo con Streamlit para el Sistema Inteligente de Viáticos Bankotl / Kotl.
 """
+import sys
+import subprocess
 import time
 import requests
 import streamlit as st
@@ -15,6 +17,31 @@ st.set_page_config(
 )
 
 URL_API = "http://localhost:5000"
+
+# --- INICIO AUTOMÁTICO DEL BACKEND FLASK ---
+@st.cache_resource
+def arrancar_backend_flask():
+    try:
+        r = requests.get(f"{URL_API}/health", timeout=1)
+        if r.status_code == 200:
+            return True
+    except Exception:
+        pass
+
+    # Lanza api.py usando el mismo entorno virtual de Python de Streamlit Cloud
+    subprocess.Popen([sys.executable, "api.py"])
+
+    # Espera hasta 25 segundos a que carguen PyTorch, ResNet50 y NLP
+    for _ in range(25):
+        try:
+            r = requests.get(f"{URL_API}/health", timeout=1)
+            if r.status_code == 200:
+                return True
+        except Exception:
+            time.sleep(1)
+    return False
+
+arrancar_backend_flask()
 
 if "historial" not in st.session_state:
     st.session_state.historial = [
