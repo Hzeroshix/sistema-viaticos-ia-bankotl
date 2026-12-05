@@ -24,6 +24,16 @@ logger.info(f"Iniciando API en dispositivo: {device}")
 modelo_nlp = None
 modelo_vis = None
 
+import urllib.request
+
+RUTA_MODELO_VIS = "modelo_visual_resnet50.pth"
+URL_MODELO_VIS = "https://huggingface.co/hzeroshix/resnet50-viaticos-bankotl/resolve/main/modelo_visual_resnet50.pth"
+
+if not os.path.exists(RUTA_MODELO_VIS):
+    logger.info("Descargando modelo visual ResNet50 desde Hugging Face...")
+    urllib.request.urlretrieve(URL_MODELO_VIS, RUTA_MODELO_VIS)
+    logger.info("Modelo visual descargado correctamente.")
+
 # Cargar modelo NLP
 rutas_nlp = ["/content/mejor_modelo_nlp.joblib", "mejor_modelo_nlp.joblib"]
 for r in rutas_nlp:
